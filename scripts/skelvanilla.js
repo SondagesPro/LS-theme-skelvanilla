@@ -166,24 +166,28 @@ var skelVanilla = {
                     if ($question.length < 1 || !message) {
                         return;
                     }
-                    var numbers = [];
+                    var $link = $("<a />", { href: "#" + $question.attr('id'), "class": "text-danger" });
+                    var prefix = false;
                     $question.find(".question-number").each(function () {
                         var number = shortText($(this), 20);
                         if (number) {
-                            numbers.push(number);
+                            /* Same label color than in question text */
+                            $("<span />", { "class": $(this).attr("class"), text: number })
+                                .removeClass("question-number pull-left")
+                                .appendTo($link);
+                            $link.append(document.createTextNode(" "));
+                            prefix = true;
                         }
                     });
-                    var prefix = numbers.join(" ");
                     if (options.withQuestionText) {
                         var questionText = shortText($question.find(".ls-label-question").first(), 60);
                         if (questionText) {
-                            prefix = prefix ? prefix + " – " + questionText : questionText;
+                            $link.append(document.createTextNode(questionText + " "));
+                            prefix = true;
                         }
                     }
-                    var text = prefix ? prefix + " : " + message : message;
-                    $("<li />").append(
-                        $("<a />", { href: "#" + $question.attr('id'), "class": "text-danger", text: text })
-                    ).appendTo($list);
+                    $link.append(document.createTextNode(prefix ? ": " + message : message));
+                    $("<li />").append($link).appendTo($list);
                 });
                 return $list.children().length ? $list : null;
             };
