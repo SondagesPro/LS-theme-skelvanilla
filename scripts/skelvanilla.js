@@ -166,28 +166,22 @@ var skelVanilla = {
                     if ($question.length < 1 || !message) {
                         return;
                     }
-                    var $link = $("<a />", { href: "#" + $question.attr('id'), "class": "text-danger" });
-                    var prefix = false;
+                    var $item = $("<li />").appendTo($list);
                     $question.find(".question-number").each(function () {
                         var number = shortText($(this), 20);
                         if (number) {
-                            /* Same label color than in question text */
-                            $("<span />", { "class": $(this).attr("class"), text: number })
-                                .removeClass("question-number pull-left")
-                                .appendTo($link);
-                            $link.append(document.createTextNode(" "));
-                            prefix = true;
+                            $("<span />", { "class": "label label-danger", text: number }).appendTo($item);
+                            $item.append(document.createTextNode(" "));
                         }
                     });
+                    var text = message;
                     if (options.withQuestionText) {
                         var questionText = shortText($question.find(".ls-label-question").first(), 60);
                         if (questionText) {
-                            $link.append(document.createTextNode(questionText + " "));
-                            prefix = true;
+                            text = questionText + " : " + message;
                         }
                     }
-                    $link.append(document.createTextNode(prefix ? ": " + message : message));
-                    $("<li />").append($link).appendTo($list);
+                    $("<a />", { href: "#" + $question.attr('id'), "class": "text-danger", text: text }).appendTo($item);
                 });
                 return $list.children().length ? $list : null;
             };
