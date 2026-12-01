@@ -17,7 +17,7 @@ var skelVanilla = {
         this.disableEnterSubmit();
         this.topMenuAction();
         if (options.errorTopLinks) {
-            this.errorTopLinks();
+            this.errorTopLinks({ withQuestionText: options.errorTopLinksText });
         }
         if (options.bodyLoaded) {
             this.bodyLoaded();
@@ -128,40 +128,102 @@ var skelVanilla = {
             if (window.location.hash == "#nbb") { window.location.hash = ""; }
         };
     },
-    errorTopLinks: function () {
+    errorTopLinks: function (options) {
         $(function () {
-            if ($('.submitted-error').length > 0 && $(".ls-questions-have-errors".length)) {
-                var haveList = $(".ls-questions-have-errors > ul > li").length > 0;
-                if ($("p.ls-questions-have-errors").length < 1) {
-                    $("p.ls-questions-have-errors").replaceWith(function () {
-                        return $("<div />", { html: $(this).html() });
-                    });
-                }
-                var mandatoryList = "";
-                $('.submitted-error .ls-question-mandatory').each(function () {
-                    var linkName = $(this).closest("[id^='question']").attr('id');
-                    mandatoryList += "<li><a href='#" + linkName + "' class='text-danger'>" + $(this).text() + "</a></li>";
-                });
-                if (mandatoryList) {
-                    if (haveList) {
-                        $("<ul>" + mandatoryList + "</ul>").appendTo(".ls-questions-have-errors > ul > li:first()");
-                    } else {
-                        $("<ul>" + mandatoryList + "</ul>").appendTo(".ls-questions-have-errors");
-                    }
-                }
-                var errorList = "";
-                $('.submitted-error .ls-em-error').each(function () {
-                    var linkName = $(this).closest("[id^='question']").attr('id');
-                    errorList += "<li><a href='#" + linkName + "' class='text-danger'>" + $(this).text() + "</a></li>";
-                });
-                if (errorList) {
-                    if (haveList) {
-                        $("<ul>" + errorList + "</ul>").appendTo(".ls-questions-have-errors > ul > li:first()");
-                    } else {
-                        $("<ul>" + errorList + "</ul>").appendTo(".ls-questions-have-errors");
-                    }
-                }
+            var $alert = $(".ls-questions-have-errors").first();
+            if ($('.submitted-error').length < 1 || $alert.length < 1) {
+                return;
             }
+            /* A list can not be inside a p : replace by a div with same attributes */
+            if ($alert.is("p")) {
+                var $div = $("<div />").html($alert.html());
+                $.each($alert[0].attributes, function () {
+                    $div.attr(this.name, this.value);
+                });
+                $alert.replaceWith($div);
+                $alert = $div;
+            }
+            /* Text without HTML, script and style, reduced to maxLength at word boundary */
+            var shortText = function ($element, maxLength) {
+                var text = $.trim($element.clone().find("script,style").remove().end().text().replace(/\s+/g, " "));
+                if (text.length <= maxLength) {
+                    return text;
+                }
+                text = text.substr(0, maxLength);
+                if (text.lastIndexOf(" ") > maxLength / 2) {
+                    text = text.substr(0, text.lastIndexOf(" "));
+                }
+                return text.replace(/[\s.,;:!?-]+$/, "") + "…";
+            };
+            /* One item by question : number and/or code if shown, then
+             * - with question text : link with question text, list of messages
+             * - without : one link by message */
+            var getLinks = function (selector) {
+                var questions = [];
+                var byId = {};
+                $(selector).each(function () {
+                    var $question = $(this).parents("[id^='question']").filter(function () {
+                        return /^question\d+$/.test(this.id);
+                    }).first();
+                    var message = shortText($(this), 1000);
+                    if ($question.length < 1 || !message) {
+                        return;
+                    }
+                    var id = $question.attr('id');
+                    if (!byId[id]) {
+                        byId[id] = { $question: $question, messages: [] };
+                        questions.push(byId[id]);
+                    }
+                    byId[id].messages.push(message);
+                });
+                if (questions.length < 1) {
+                    return null;
+                }
+                var $list = $("<ul />");
+                $.each(questions, function (index, question) {
+                    /* Link with number and/or code if shown, then text */
+                    var getLink = function (text) {
+                        var $link = $("<a />", { href: "#" + question.$question.attr('id'), "class": "text-danger" });
+                        question.$question.find(".question-number").each(function () {
+                            var number = shortText($(this), 20);
+                            if (number) {
+                                $("<span />", { "class": "label label-danger", text: number }).appendTo($link);
+                                $link.append(document.createTextNode(" "));
+                            }
+                        });
+                        return $link.append(document.createTextNode(text));
+                    };
+                    var questionText = options.withQuestionText ? shortText(question.$question.find(".ls-label-question").first(), 60) : "";
+                    if (questionText) {
+                        var $item = $("<li />").append(getLink(questionText)).appendTo($list);
+                        var $messages = $("<ul />").appendTo($item);
+                        $.each(question.messages, function (index, message) {
+                            $("<li />", { text: message }).appendTo($messages);
+                        });
+                    } else {
+                        $.each(question.messages, function (index, message) {
+                            $("<li />").append(getLink(message)).appendTo($list);
+                        });
+                    }
+                });
+                return $list;
+            };
+            /* Messages order (SurveyRuntimeHelper) : mandatory, not valid, file */
+            var $items = $alert.children("ul").children("li");
+            var itemIndex = 0;
+            var appendLinks = function ($list) {
+                if (!$list) {
+                    return;
+                }
+                if ($items.length) {
+                    $list.appendTo($items.eq(Math.min(itemIndex, $items.length - 1)));
+                    itemIndex++;
+                } else {
+                    $list.appendTo($alert);
+                }
+            };
+            appendLinks(getLinks('.submitted-error .ls-question-mandatory'));
+            appendLinks(getLinks('.submitted-error .ls-em-error:not(.ls-question-mandatory)'));
         });
     },
     bodyLoaded: function () {
