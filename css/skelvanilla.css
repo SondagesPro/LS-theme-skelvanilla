@@ -270,6 +270,10 @@ box-shadow: initial;
 html body .navbar.navbar-default.navbar-fixed-top {
     z-index: 1030;
 }
+/* Container width can be larger than viewport (75.5rem at 75em, and scrollbar) */
+.container {
+    max-width: 100%;
+}
 /* Fixed header : sticky (no sticky-top in Bootstrap 3), stay in the flow then don't need a spacer */
 html body header.navbar-fixed-top {
     position: sticky;
