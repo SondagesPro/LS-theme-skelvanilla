@@ -1,6 +1,7 @@
 /*
  * @since 10.11.1
  * @since 10.14.3 : fixConfirmModal
+ * @since 10.15.0 : errorTopLinks by question, option to show question text
  *
  **/
 var skelVanilla = {
