@@ -21,5 +21,14 @@ If you need to update : currently LimeSurvey didn't offer update system for them
 - Licence : GNU General Public License <https://www.gnu.org/licenses/gpl-3.0.html>
 - Include bootstrap part : © 2011-2016 Twitter, Inc. Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
 - Include bootswatch part : © 2013 Thomas Park. Licensed under MIT (https://github.com/thomaspark/bootswatch/blob/v3/LICENSE)
-- [![Donate](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/SondagesPro/) : [Donate on Liberapay](https://liberapay.com/SondagesPro/)
 - Issue and feature : [gitlab](https://gitlab.com/SondagesPro/SurveyThemes/skelvanilla/issues) exclusively.
+
+## Acknowledgements
+
+If you find this project useful, you can support its development through [Donate](https://support.sondages.pro/open.php?topicId=12), [Liberapay](https://liberapay.com/SondagesPro/), or [OpenCollective](https://opencollective.com/sondagespro). Thank you!
+
+Code quality and security are continuously analyzed by [SonarCloud](https://sonarcloud.io/), [CodeRabbit](https://coderabbit.ai/), [Snyk](https://snyk.io/), and [Semgrep](https://semgrep.dev/).
+
+Development is assisted by AI tools, including [Claude Code](https://claude.com/product/claude-code) and [ChatGPT](https://chatgpt.com/).
+
+Thanks to GitLab for providing the hosting platform, and to SonarCloud, CodeRabbit, Snyk, and Semgrep for making their services available to open source projects.
