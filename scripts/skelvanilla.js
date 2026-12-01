@@ -157,7 +157,7 @@ var skelVanilla = {
             };
             /* One item by question : number and/or code if shown, then
              * - with question text : link with question text, list of messages
-             * - without : link with message, or list of links with messages */
+             * - without : one link by message */
             var getLinks = function (selector) {
                 var questions = [];
                 var byId = {};
@@ -181,28 +181,28 @@ var skelVanilla = {
                 }
                 var $list = $("<ul />");
                 $.each(questions, function (index, question) {
-                    var $item = $("<li />").appendTo($list);
-                    var href = "#" + question.$question.attr('id');
-                    question.$question.find(".question-number").each(function () {
-                        var number = shortText($(this), 20);
-                        if (number) {
-                            $("<span />", { "class": "label label-danger", text: number }).appendTo($item);
-                            $item.append(document.createTextNode(" "));
-                        }
-                    });
+                    /* Link with number and/or code if shown, then text */
+                    var getLink = function (text) {
+                        var $link = $("<a />", { href: "#" + question.$question.attr('id'), "class": "text-danger" });
+                        question.$question.find(".question-number").each(function () {
+                            var number = shortText($(this), 20);
+                            if (number) {
+                                $("<span />", { "class": "label label-danger", text: number }).appendTo($link);
+                                $link.append(document.createTextNode(" "));
+                            }
+                        });
+                        return $link.append(document.createTextNode(text));
+                    };
                     var questionText = options.withQuestionText ? shortText(question.$question.find(".ls-label-question").first(), 60) : "";
                     if (questionText) {
-                        $("<a />", { href: href, "class": "text-danger", text: questionText }).appendTo($item);
+                        var $item = $("<li />").append(getLink(questionText)).appendTo($list);
                         var $messages = $("<ul />").appendTo($item);
                         $.each(question.messages, function (index, message) {
                             $("<li />", { text: message }).appendTo($messages);
                         });
-                    } else if (question.messages.length == 1) {
-                        $("<a />", { href: href, "class": "text-danger", text: question.messages[0] }).appendTo($item);
                     } else {
-                        var $links = $("<ul />").appendTo($item);
                         $.each(question.messages, function (index, message) {
-                            $("<li />").append($("<a />", { href: href, "class": "text-danger", text: message })).appendTo($links);
+                            $("<li />").append(getLink(message)).appendTo($list);
                         });
                     }
                 });
