@@ -297,18 +297,28 @@ var skelVanilla = {
         $(function () {
             if ($("header.navbar-fixed-top").length) {
                 var fixedHeaderHeight = $("header.navbar-fixed-top").height();
+                /* Anchor (error links for example) not hidden by header */
+                $("html").css("scroll-padding-top", fixedHeaderHeight + "px");
                 $('.table-fixed-header .ls-answers > thead > tr > td,.table-fixed-header .ls-answers > thead > tr > th,.table-fixed-header .ls-answers > tbody > tr.ls-header > td').each(function () {
                     $(this).css("top", fixedHeaderHeight + "px");
                     $(this).css("z-index", 1025);
                 });
             }
+            /* Element with focus not hidden by sticky footer */
+            if ($("footer.footer-sticky-bottom").length) {
+                $("html").css("scroll-padding-bottom", $("footer.footer-sticky-bottom").outerHeight() + "px");
+            }
         });
         $(window).resize(function () {
             if ($("header.navbar-fixed-top").length) {
                 var fixedHeaderHeight = $("header.navbar-fixed-top").height();
+                $("html").css("scroll-padding-top", fixedHeaderHeight + "px");
                 $('.table-fixed-header .ls-answers > thead > tr > td,.table-fixed-header .ls-answers > thead > tr > th,.table-fixed-header .ls-answers > tbody > tr.ls-header > td').each(function () {
                     $(this).css("top", fixedHeaderHeight + "px");
                 });
+            }
+            if ($("footer.footer-sticky-bottom").length) {
+                $("html").css("scroll-padding-bottom", $("footer.footer-sticky-bottom").outerHeight() + "px");
             }
         });
     },
