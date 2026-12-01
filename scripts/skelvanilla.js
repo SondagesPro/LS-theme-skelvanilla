@@ -155,9 +155,12 @@ var skelVanilla = {
                 }
                 return text.replace(/[\s.,;:!?-]+$/, "") + "…";
             };
-            /* One link by error message, prefixed by question number and/or code if shown, and question text if set */
+            /* One item by question : number and/or code if shown, then
+             * - with question text : link with question text, list of messages
+             * - without : link with message, or list of links with messages */
             var getLinks = function (selector) {
-                var $list = $("<ul />");
+                var questions = [];
+                var byId = {};
                 $(selector).each(function () {
                     var $question = $(this).parents("[id^='question']").filter(function () {
                         return /^question\d+$/.test(this.id);
@@ -166,24 +169,44 @@ var skelVanilla = {
                     if ($question.length < 1 || !message) {
                         return;
                     }
+                    var id = $question.attr('id');
+                    if (!byId[id]) {
+                        byId[id] = { $question: $question, messages: [] };
+                        questions.push(byId[id]);
+                    }
+                    byId[id].messages.push(message);
+                });
+                if (questions.length < 1) {
+                    return null;
+                }
+                var $list = $("<ul />");
+                $.each(questions, function (index, question) {
                     var $item = $("<li />").appendTo($list);
-                    $question.find(".question-number").each(function () {
+                    var href = "#" + question.$question.attr('id');
+                    question.$question.find(".question-number").each(function () {
                         var number = shortText($(this), 20);
                         if (number) {
                             $("<span />", { "class": "label label-danger", text: number }).appendTo($item);
                             $item.append(document.createTextNode(" "));
                         }
                     });
-                    var text = message;
-                    if (options.withQuestionText) {
-                        var questionText = shortText($question.find(".ls-label-question").first(), 60);
-                        if (questionText) {
-                            text = questionText + " : " + message;
-                        }
+                    var questionText = options.withQuestionText ? shortText(question.$question.find(".ls-label-question").first(), 60) : "";
+                    if (questionText) {
+                        $("<a />", { href: href, "class": "text-danger", text: questionText }).appendTo($item);
+                        var $messages = $("<ul />").appendTo($item);
+                        $.each(question.messages, function (index, message) {
+                            $("<li />", { text: message }).appendTo($messages);
+                        });
+                    } else if (question.messages.length == 1) {
+                        $("<a />", { href: href, "class": "text-danger", text: question.messages[0] }).appendTo($item);
+                    } else {
+                        var $links = $("<ul />").appendTo($item);
+                        $.each(question.messages, function (index, message) {
+                            $("<li />").append($("<a />", { href: href, "class": "text-danger", text: message })).appendTo($links);
+                        });
                     }
-                    $("<a />", { href: "#" + $question.attr('id'), "class": "text-danger", text: text }).appendTo($item);
                 });
-                return $list.children().length ? $list : null;
+                return $list;
             };
             /* Messages order (SurveyRuntimeHelper) : mandatory, not valid, file */
             var $items = $alert.children("ul").children("li");
