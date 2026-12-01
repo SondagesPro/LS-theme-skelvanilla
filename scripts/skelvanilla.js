@@ -17,7 +17,7 @@ var skelVanilla = {
         this.disableEnterSubmit();
         this.topMenuAction();
         if (options.errorTopLinks) {
-            this.errorTopLinks();
+            this.errorTopLinks({ withQuestionText: options.errorTopLinksText });
         }
         if (options.bodyLoaded) {
             this.bodyLoaded();
@@ -128,7 +128,7 @@ var skelVanilla = {
             if (window.location.hash == "#nbb") { window.location.hash = ""; }
         };
     },
-    errorTopLinks: function () {
+    errorTopLinks: function (options) {
         $(function () {
             var $alert = $(".ls-questions-have-errors").first();
             if ($('.submitted-error').length < 1 || $alert.length < 1) {
@@ -143,47 +143,49 @@ var skelVanilla = {
                 $alert.replaceWith($div);
                 $alert = $div;
             }
-            /* One link by question, text of link is the question text, messages after the link */
+            /* Text without HTML, script and style, reduced to maxLength at word boundary */
+            var shortText = function ($element, maxLength) {
+                var text = $.trim($element.clone().find("script,style").remove().end().text().replace(/\s+/g, " "));
+                if (text.length <= maxLength) {
+                    return text;
+                }
+                text = text.substr(0, maxLength);
+                if (text.lastIndexOf(" ") > maxLength / 2) {
+                    text = text.substr(0, text.lastIndexOf(" "));
+                }
+                return text.replace(/[\s.,;:!?-]+$/, "") + "…";
+            };
+            /* One link by error message, prefixed by question number and/or code if shown, and question text if set */
             var getLinks = function (selector) {
-                var questions = [];
-                var byId = {};
+                var $list = $("<ul />");
                 $(selector).each(function () {
                     var $question = $(this).parents("[id^='question']").filter(function () {
                         return /^question\d+$/.test(this.id);
                     }).first();
-                    var message = $.trim($(this).text());
+                    var message = shortText($(this), 1000);
                     if ($question.length < 1 || !message) {
                         return;
                     }
-                    var id = $question.attr('id');
-                    if (!byId[id]) {
-                        byId[id] = {
-                            id: id,
-                            text: $.trim($question.find(".ls-label-question").first().text()),
-                            messages: []
-                        };
-                        questions.push(byId[id]);
+                    var numbers = [];
+                    $question.find(".question-number").each(function () {
+                        var number = shortText($(this), 20);
+                        if (number) {
+                            numbers.push(number);
+                        }
+                    });
+                    var prefix = numbers.join(" ");
+                    if (options.withQuestionText) {
+                        var questionText = shortText($question.find(".ls-label-question").first(), 60);
+                        if (questionText) {
+                            prefix = prefix ? prefix + " – " + questionText : questionText;
+                        }
                     }
-                    if (!/[.!?…]$/.test(message)) {
-                        message += ".";
-                    }
-                    if ($.inArray(message, byId[id].messages) < 0) {
-                        byId[id].messages.push(message);
-                    }
+                    var text = prefix ? prefix + " : " + message : message;
+                    $("<li />").append(
+                        $("<a />", { href: "#" + $question.attr('id'), "class": "text-danger", text: text })
+                    ).appendTo($list);
                 });
-                if (questions.length < 1) {
-                    return null;
-                }
-                var $list = $("<ul />");
-                $.each(questions, function (index, question) {
-                    var $item = $("<li />").appendTo($list);
-                    var messages = question.messages.join(" ");
-                    $("<a />", { href: "#" + question.id, "class": "text-danger", text: question.text || messages }).appendTo($item);
-                    if (question.text) {
-                        $item.append(document.createTextNode(" : " + messages));
-                    }
-                });
-                return $list;
+                return $list.children().length ? $list : null;
             };
             /* Messages order (SurveyRuntimeHelper) : mandatory, not valid, file */
             var $items = $alert.children("ul").children("li");

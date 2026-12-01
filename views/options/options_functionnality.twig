@@ -59,7 +59,7 @@
                   <div class='col-xs-8'>
                     <select class='form-control selector_option_value_field' id='simple_edit_options_showpopups' name='showpopups'>
                       {% if templateConfiguration.sid is not empty or templateConfiguration.gsid is not empty %}
-                        <option value="inherit"> {{ gT('Inherit') }}} [{% if oParentOptions.showpopups == '1' %}{{ gT("Popup" )}}{% endif %}{% if oParentOptions.showpopups == '0' %}{{ gT("On page" )}}{% endif %}{% if oParentOptions.showpopups == '-1' %}{{ gT("Off" )}}{% endif %}]</option>
+                        <option value="inherit"> {{ gT('Inherit') }} [{% if oParentOptions.showpopups == '1' %}{{ gT("Popup" )}}{% endif %}{% if oParentOptions.showpopups == '0' %}{{ gT("On page" )}}{% endif %}{% if oParentOptions.showpopups == '-1' %}{{ gT("Off" )}}{% endif %}]</option>
                       {% endif %}
                       <option value="1">{{ gT("Popup") }}</option>
                       <option value="0">{{ gT("On page") }}</option>
@@ -122,23 +122,14 @@
                   <div class='form-group row'>
                       <label for='simple_edit_options_errorattop' class='control-label col-xs-4'> {{ gT("Add links to errors.") }} </label>
                       <div class='col-xs-8'>
-                          <div class="btn-group" data-toggle="buttons" role="radiogroup" data-default='on'>
-                              <label class="btn btn-default">
-                                  <input type='radio' name='errorattop' value='on' class='selector_option_radio_field simple_edit_options_errorattop ' data-id='errorattop'/>
-                                  {{ gT("Yes") }}
-                              </label>
-                              <label class="btn btn-default">
-                                  <input type='radio' name='errorattop' value='off' class='selector_option_radio_field simple_edit_options_errorattop ' data-id='errorattop'/>
-                                  {{ gT("No") }}
-                              </label>
-                              {# If this is a root template setting, don't show the inherit button #}
+                          <select class='form-control selector_option_value_field' id='simple_edit_options_errorattop' name='errorattop' data-default='on'>
                               {% if templateConfiguration.sid is not empty or templateConfiguration.gsid is not empty %}
-                                  <label class="btn btn-default">
-                                      <input type='radio' name='errorattop' value='inherit' class='selector_option_radio_field simple_edit_options_errorattop ' data-id='errorattop'/>
-                                      {{ gT("Inherit") }} [{% if oParentOptions.errorattop == 'on' %}{{ gT("Yes" )}}{% else %}{{ gT("No" )}}{% endif %}]
-                                  </label>
+                                  <option value="inherit">{{ gT('Inherit') }} [{% if oParentOptions.errorattop == 'off' %}{{ gT("No") }}{% elseif oParentOptions.errorattop == 'question' %}{{ gT("Yes, with question text") }}{% else %}{{ gT("Yes") }}{% endif %}]</option>
                               {% endif %}
-                          </div>
+                              <option value="on">{{ gT("Yes") }}</option>
+                              <option value="question">{{ gT("Yes, with question text") }}</option>
+                              <option value="off">{{ gT("No") }}</option>
+                          </select>
 
                       </div>
                       <p class="help-block">{{ gT("If Show Popups is set to [On page], then display the list of errors in the error alert.") }}</p>	
